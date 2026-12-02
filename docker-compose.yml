@@ -13,7 +13,7 @@ services:
       - omnireserve_postgres_data:/var/lib/postgresql/data
 
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     container_name: omnireserve-redis
     ports:
       - "6379:6379"
