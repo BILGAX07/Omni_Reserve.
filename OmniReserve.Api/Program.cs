@@ -59,6 +59,23 @@ builder.Services.AddStackExchangeRedisCache(options =>
         .GetConnectionString("RedisConnection");
 });
 
+// Configuración de Health Checks.
+var connectionString = builder.Configuration
+    .GetConnectionString("OmniReserveDb");
+
+var redisConnection = builder.Configuration
+    .GetConnectionString("RedisConnection");
+
+builder.Services.AddHealthChecks()
+    .AddNpgSql(
+        connectionString!,
+        name: "postgres_db",
+        tags: new[] { "db", "sql" })
+    .AddRedis(
+        redisConnection!,
+        name: "redis_cache",
+        tags: new[] { "cache", "redis" });
+
 // Configuración de autenticación JWT.
 var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
@@ -119,6 +136,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Endpoint de Health Checks.
+app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    ResponseWriter = HealthChecks.UI.Client.UIResponseWriter.WriteHealthCheckUIResponse
+});
 
 app.Run();
 
